@@ -1,0 +1,48 @@
+// ===== DATOS =====
+// Lista de servicios disponibles en el taller
+const servicios = [
+  "Soldadura",
+  "Piping",
+  "Medición de Puesta Tierra",
+  "Abandono de Pozo",
+  "Estructuras Metálicas",
+  "Tornería",
+];
+
+// Emails y números de contacto
+const emailFacturacion = "facturacion@tallerpro.com"; // ← Cambiale al email del taller
+const numeroWhatsApp = "5492970000000"; // ← Cambiale al WhatsApp del taller
+
+
+// ===== FUNCIONES PRINCIPALES =====
+
+// 1. REGISTRAR TRABAJOS: llenar el dropdown de servicios
+function llenarServicios() {
+  const select = document.getElementById("servicio-realizado");
+  
+  for (const servicio of servicios) {
+    const option = document.createElement("option");
+    option.value = servicio;
+    option.textContent = servicio;
+    select.appendChild(option);
+  }
+}
+
+  {
+    nombre: "Exequiel",
+    apellido: "Gonzalez",
+    email: "dario.exe.dmg@hotmail.com",
+    clave: "supervisor"
+  },
+  {
+    nombre: "Dario",
+    apellido: "Gonzalez",
+    email: "dario_servicios@hotmail.com",
+    clave: "gerentegeneral"
+  },
+  {
+    nombre: "Liz",
+    apellido: "Galeano",
+    email: "caro.admi.dmg@hotmail.com",
+    clave: "secretaria"
+  }

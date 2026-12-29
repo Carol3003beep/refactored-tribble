@@ -1,0 +1,170 @@
+// ===== DATOS =====
+// Lista de servicios disponibles en el taller
+const servicios = [
+  "Soldadura",
+  "Piping",
+  "Medición de Puesta Tierra",
+  "Abandono de Pozo",
+  "Estructuras Metálicas",
+  "Tornería",
+];
+
+// Emails y números de contacto
+const emailFacturacion = "facturacion@tallerpro.com"; // ← Cambiale al email del taller
+const numeroWhatsApp = "5492970000000"; // ← Cambiale al WhatsApp del taller
+
+
+// ===== FUNCIONES PRINCIPALES =====
+
+// 1. REGISTRAR TRABAJOS: llenar el dropdown de servicios
+function llenarServicios() {
+  const select = document.getElementById("servicio-realizado");
+  
+  for (const servicio of servicios) {
+    const option = document.createElement("option");
+    option.value = servicio;
+    option.textContent = servicio;
+    select.appendChild(option);
+  }
+}
+
+// 2. GENERAR NÚMERO DE ORDEN: se incrementa automáticamente
+function generarNumeroOrden() {
+  let ultimoNumero = localStorage.getItem("ultimoNumeroOrden");
+  ultimoNumero = ultimoNumero ? parseInt(ultimoNumero) : 0;
+  ultimoNumero = ultimoNumero + 1;
+  localStorage.setItem("ultimoNumeroOrden", ultimoNumero);
+  return "OT-" + String(ultimoNumero).padStart(5, "0");
+}
+
+// 3. ACTUALIZAR NÚMERO DE ORDEN en el formulario
+function actualizarNumeroOrden() {
+  const input = document.getElementById("numero-orden");
+  input.value = generarNumeroOrden();
+}
+
+// 4. GUARDAR TRABAJO en localStorage
+function guardarTrabajo(evento) {
+  evento.preventDefault();
+  
+  const trabajo = {
+    numeroOrden: document.getElementById("numero-orden").value,
+    fecha: document.getElementById("fecha-trabajo").value,
+    cliente: document.getElementById("cliente").value,
+    servicio: document.getElementById("servicio-realizado").value,
+    horas: parseFloat(document.getElementById("horas-trabajo").value),
+    materiales: document.getElementById("materiales").value,
+    observaciones: document.getElementById("observaciones").value,
+    email: document.getElementById("email-destino").value,
+    whatsapp: document.getElementById("whatsapp-destino").value,
+    fechaRegistro: new Date().toLocaleString("es-AR"),
+  };
+  
+  let trabajos = JSON.parse(localStorage.getItem("trabajos")) || [];
+  trabajos.push(trabajo);
+  localStorage.setItem("trabajos", JSON.stringify(trabajos));
+  
+  alert("✅ Trabajo registrado: " + trabajo.numeroOrden);
+  document.getElementById("forma-trabajo").reset();
+  actualizarNumeroOrden();
+  mostrarTrabajos();
+}
+
+// 5. MOSTRAR TRABAJOS EN UNA TABLA
+function mostrarTrabajos() {
+  const contenedor = document.getElementById("contenedor-tabla");
+  let trabajos = JSON.parse(localStorage.getItem("trabajos")) || [];
+  
+  if (trabajos.length === 0) {
+    contenedor.innerHTML = '<div class="sin-trabajos">No hay trabajos registrados hoy. Comenzá a cargar uno.</div>';
+    return;
+  }
+  
+  let html = `
+    <table>
+      <thead>
+        <tr>
+          <th>Nº Orden</th>
+          <th>Fecha</th>
+          <th>Cliente</th>
+          <th>Servicio</th>
+          <th>Horas</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+  
+  for (let i = 0; i < trabajos.length; i++) {
+    const trabajo = trabajos[i];
+    html += `
+      <tr>
+        <td class="numero-orden">${trabajo.numeroOrden}</td>
+        <td>${trabajo.fecha}</td>
+        <td>${trabajo.cliente}</td>
+        <td>${trabajo.servicio}</td>
+        <td>${trabajo.horas}h</td>
+        <td class="botones-acciones">
+          <button class="btn-accion btn-enviar-whatsapp" onclick="enviarPorWhatsApp(${i})">WhatsApp</button>
+          <button class="btn-accion btn-enviar-email" onclick="enviarPorEmail(${i})">Email</button>
+          <button class="btn-accion btn-eliminar" onclick="eliminarTrabajo(${i})">Borrar</button>
+        </td>
+      </tr>
+    `;
+  }
+  
+  html += `</tbody></table>`;
+  contenedor.innerHTML = html;
+}
+
+// 6. ENVIAR POR WHATSAPP
+function enviarPorWhatsApp(indice) {
+  let trabajos = JSON.parse(localStorage.getItem("trabajos")) || [];
+  const trabajo = trabajos[indice];
+  
+  if (!trabajo.whatsapp) {
+    alert("⚠️ No hay número de WhatsApp en este trabajo.");
+    return;
+  }
+  
+  const mensaje = `*REMITO DE TRABAJO*\n××××××××××\n📋 Nº: ${trabajo.numeroOrden}\n📅 Fecha: ${trabajo.fecha}\n🏗️ Cliente: ${trabajo.cliente}\n⚙️ Servicio: ${trabajo.servicio}\n⏰ Horas: ${trabajo.horas}\n💤 Materiales: ${trabajo.materiales || "(no)"}`;
+  
+  const url = "https://wa.me/" + trabajo.whatsapp + "?text=" + encodeURIComponent(mensaje);
+  window.open(url, "_blank");
+}
+
+// 7. ENVIAR POR EMAIL
+function enviarPorEmail(indice) {
+  let trabajos = JSON.parse(localStorage.getItem("trabajos")) || [];
+  const trabajo = trabajos[indice];
+  
+  if (!trabajo.email) {
+    alert("⚠️ No hay email en este trabajo.");
+    return;
+  }
+  
+  const asunto = "Remito - " + trabajo.numeroOrden;
+  const cuerpo = `Remito de Trabajo\n\nNº: ${trabajo.numeroOrden}\nFecha: ${trabajo.fecha}\nCliente: ${trabajo.cliente}\nServicio: ${trabajo.servicio}\nHoras: ${trabajo.horas}\nMateriales: ${trabajo.materiales || "(ninguno)"}`;
+  
+  window.location.href = "mailto:" + trabajo.email + "?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(cuerpo);
+}
+
+// 8. ELIMINAR TRABAJO
+function eliminarTrabajo(indice) {
+  if (confirm("⚠️ ¿Borrar este trabajo?")) {
+    let trabajos = JSON.parse(localStorage.getItem("trabajos")) || [];
+    trabajos.splice(indice, 1);
+    localStorage.setItem("trabajos", JSON.stringify(trabajos));
+    mostrarTrabajos();
+  }
+}
+
+
+// ===== ARRANQUE =====
+// Cuando se abre la página, mostramos los productos
+document.addEventListener("DOMContentLoaded", function() {
+  llenarServicios();
+  actualizarNumeroOrden();
+  mostrarTrabajos();
+  document.getElementById("forma-trabajo").addEventListener("submit", guardarTrabajo);
+});

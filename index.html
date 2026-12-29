@@ -2,33 +2,190 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <!-- Esta línea hace que la página se vea bien en el celular -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panadería del Barrio</title>
-  <!-- Conectamos el archivo de estilos (el aspecto) -->
+  <title>Base 1 DMG · Gestión de Servicios Generales</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- PORTADA: lo primero que se ve -->
-  <header class="portada">
-    <span class="emoji-grande">🥖</span>
-    <h1>Panadería del Barrio</h1>
-    <p>Pan casero todos los días. Pedí por WhatsApp y pasá a retirar.</p>
-  </header>
+  <!-- ===== PANTALLA DE LOGIN (lo primero que ven) ===== -->
+  <div id="pantalla-login" class="pantalla-login activa">
+    <div class="contenedor-login">
+      <div class="login-box">
+        <!-- Logo de Base 1 DMG -->
+        <h1 class="logo-login">
+          <span class="logo-taller">Base 1</span><span class="logo-pro">DMG</span>
+        </h1>
+        <p class="subtitulo-login">Gestión de Servicios Generales</p>
 
-  <!-- CATÁLOGO: acá JavaScript va a poner los productos -->
+        <!-- Formulario de login -->
+        <form id="formulario-login" class="formulario-login" onsubmit="manejarLogin(event)">
+          <div class="campo-login">
+            <label for="email-login">📧 Correo:</label>
+            <input type="email" id="email-login" placeholder="tu@correo.com" required>
+          </div>
+
+          <div class="campo-login">
+            <label for="clave-login">🔐 Contraseña:</label>
+            <input type="password" id="clave-login" placeholder="Tu contraseña" required>
+          </div>
+
+          <button type="submit" class="boton-login">🔓 Entrar</button>
+        </form>
+
+        <!-- Mensaje de error (si hay) -->
+        <div id="mensaje-error-login" class="mensaje-error-login" style="display: none;">
+          ⚠️ Email o contraseña incorrectos
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== APP PRINCIPAL (oculta hasta loguearse) ===== -->
+  <div id="app-principal" style="display: none;">
+
+  <!-- BARRA LATERAL IZQUIERDA (escondida por defecto) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo-sidebar">
+      <button class="btn-cerrar-sidebar" onclick="cerrarSidebarMenu()">✕</button>
+      <span class="emoji-sidebar">⚙️</span>
+      <h3>Base 1 DMG</h3>
+    </div>
+    <nav class="menu-nav">
+      <button class="btn-menu activo" onclick="mostrarSeccion('formulario')">
+        📝 Registrar
+      </button>
+      <button class="btn-menu" onclick="mostrarSeccion('remito')">
+        🧾 Remito
+      </button>
+      <button class="btn-menu" onclick="mostrarSeccion('factura')">
+        💰 Factura
+      </button>
+      <button class="btn-menu" onclick="cerrarSesion()">
+        🚪 Cerrar sesión
+      </button>
+    </nav>
+    <!-- Muestra el nombre del usuario logueado -->
+    <div class="usuario-logueado" id="usuario-logueado"></div>
+  </aside>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="contenido-principal">
+
+    <!-- PORTADA: lo primero que se ve (solo logo de fondo + botón) -->
+    <header class="portada" id="portada">
+      <!-- Botón para abrir el menú -->
+      <button class="btn-abrir-menu" onclick="toggleSidebar()">☰ Base 1 DMG</button>
+    </header>
+
+  <!-- ZONA DE TRABAJO: formulario y registro de trabajos -->
   <main>
-    <h2>Nuestros productos</h2>
-    <div id="lista-productos" class="lista"></div>
-  </main>
+      <!-- SECCIÓN 1: FORMULARIO PARA CARGAR TRABAJOS (visible por defecto) -->
+      <section id="formulario" class="seccion activa">
+      <h2>📝 Registrar nuevo trabajo</h2>
+      
+      <form id="forma-trabajo" class="formulario-trabajos">
+        <!-- Número de orden (se genera automático) -->
+        <div class="fila-formulario">
+          <label>Nº Orden:</label>
+          <input type="text" id="numero-orden" readonly placeholder="Auto" style="background:#f0f0f0;">
+        </div>
 
-  <!-- PIE DE PÁGINA -->
-  <footer>
+        <!-- Fecha del trabajo -->
+        <div class="fila-formulario">
+          <label>Fecha:</label>
+          <input type="date" id="fecha-trabajo" required>
+        </div>
+
+        <!-- Cliente / Empresa -->
+        <div class="fila-formulario">
+          <label>Cliente / Empresa:</label>
+          <input type="text" id="cliente" placeholder="Ej: Minera ABC S.A." required>
+        </div>
+
+        <!-- Servicio realizado -->
+        <div class="fila-formulario">
+          <label>Servicio:</label>
+          <select id="servicio-realizado" required>
+            <option value="">-- Selecciona un servicio --</option>
+          </select>
+        </div>
+
+
+
+        <!-- Materiales / Repuestos -->
+        <div class="fila-formulario">
+          <label>Materiales / Repuestos usados:</label>
+          <textarea id="materiales" placeholder="Ej: Soldadura ER70S-2, tuberías de 2\""></textarea>
+        </div>
+
+        <!-- Observaciones -->
+        <div class="fila-formulario">
+          <label>Observaciones:</label>
+          <textarea id="observaciones" placeholder="Notas importantes del trabajo"></textarea>
+        </div>
+
+        <!-- Email para envío -->
+        <div class="fila-formulario">
+          <label>Email para enviar remito:</label>
+          <input type="email" id="email-destino" placeholder="Ej: facturacion@minera.com">
+        </div>
+
+        <!-- Teléfono WhatsApp para envío -->
+        <div class="fila-formulario">
+          <label>WhatsApp para enviar (opcional):</label>
+          <input type="tel" id="whatsapp-destino" placeholder="Ej: 549xxxxxxxxxxxx">
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="botones-formulario">
+          <button type="submit" class="boton boton-guardar">💾 Guardar trabajo</button>
+          <button type="reset" class="boton boton-limpiar">🗑️ Limpiar formulario</button>
+        </div>
+      </form>
+    </section>
+
+        <!-- TABLA DE TRABAJOS REGISTRADOS -->
+        <section class="tabla-trabajos">
+      <h2>📋 Trabajos registrados hoy</h2>
+      <div id="contenedor-tabla"></div>
+      </section>
+    </section>
+
+    <!-- SECCIÓN 2: VER REMITO (oculta por defecto) -->
+    <section id="remito" class="seccion" style="display: none;">
+      <h2>🧾 Ver Remito</h2>
+      <div id="contenedor-remito" class="contenedor-remito">
+        <p class="sin-trabajos">Selecciona un trabajo de la tabla para ver su remito detallado.</p>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: GENERAR FACTURA (oculta por defecto) -->
+    <section id="factura" class="seccion" style="display: none;">
+      <h2>💰 Generar Factura</h2>
+      <div id="contenedor-factura" class="contenedor-factura">
+        <p class="sin-trabajos">Selecciona un trabajo para generar su factura en PDF.</p>
+      </div>
+    </section>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
     Hecho en el curso de programación de Las Heras · 2026
   </footer>
 
-  <!-- Conectamos el archivo de comportamiento (lo que hace la app) -->
+  </div>
+
+  </div>
+
+  <!-- Librería para generar PDFs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Archivo con los usuarios -->
+  <script src="usuarios.js"></script>
+
+  <!-- Conectamos el archivo de comportamiento -->
   <script src="app.js"></script>
 </body>
 </html>
